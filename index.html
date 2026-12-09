@@ -1,1 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Image Gallery</title>
 
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f9;
+        }
+
+        header {
+            background: #252b48;
+            color: white;
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 16px;
+        }
+
+        .filters {
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        .filters button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 20px;
+            background: #ddd;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .filters button:hover,
+        .filters button.active {
+            background: #252b48;
+            color: white;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .gallery-item {
+            height: 230px;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .lightbox img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+        .lightbox button {
+            position: absolute;
+            color: white;
+            background: transparent;
+            border: none;
+            font-size: 35px;
+            cursor: pointer;
+        }
+
+        .close {
+            top: 20px;
+            right: 30px;
+        }
+
+        .prev {
+            left: 20px;
+        }
+
+        .next {
+            right: 20px;
+        }
+
+        footer {
+            background: #252b48;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 700px) {
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                padding: 12px;
+            }
+
+            .gallery-item {
+                height: 160px;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>My Image Gallery</h1>
+        <p>Explore the Beauty of the World</p>
+    </header>
+
+    <div class="filters">
+        <button class="active" data-filter="all">All</button>
+        <button data-filter="nature">Nature</button>
+        <button data-filter="animals">Animals</button>
+        <button data-filter="city">City</button>
+    </div>
+
+    <main class="gallery">
+
+        <div class="gallery-item" data-category="nature">
+            <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600" alt="Nature">
+        </div>
+
+        <div class="gallery-item" data-category="animals">
+            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=600" alt="Dog">
+        </div>
+
+        <div class="gallery-item" data-category="city">
+            <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600" alt="City">
+        </div>
+
+        <div class="gallery-item" data-category="nature">
+            <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600" alt="Forest">
+        </div>
+
+        <div class="gallery-item" data-category="animals">
+            <img src="https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=600" alt="Cat">
+        </div>
+
+        <div class="gallery-item" data-category="city">
+            <img src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=600" alt="Architecture">
+        </div>
+
+    </main>
+
+    <div class="lightbox" id="lightbox">
+        <button class="close" id="close">&times;</button>
+        <button class="prev" id="prev">&#10094;</button>
+        <img id="lightbox-img" src="" alt="Selected Image">
+        <button class="next" id="next">&#10095;</button>
+    </div>
+
+    <footer>
+        <p>Created for CodeAlpha Internship</p>
+    </footer>
+
+    <script>
+        const images = document.querySelectorAll(".gallery-item");
+        const buttons = document.querySelectorAll(".filters button");
+
+        const lightbox = document.getElementById("lightbox");
+        const lightboxImg = document.getElementById("lightbox-img");
+
+        const closeBtn = document.getElementById("close");
+        const nextBtn = document.getElementById("next");
+        const prevBtn = document.getElementById("prev");
+
+        let currentIndex = 0;
+        let visibleImages = [];
+
+        function updateImages() {
+            visibleImages = Array.from(images).filter(
+                img => img.style.display !== "none"
+            );
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener("click", () => {
+
+                buttons.forEach(btn =>
+                    btn.classList.remove("active")
+                );
+
+                button.classList.add("active");
+
+                const filter = button.dataset.filter;
+
+                images.forEach(img => {
+                    if (
+                        filter === "all" ||
+                        img.dataset.category === filter
+                    ) {
+                        img.style.display = "block";
+                    } else {
+                        img.style.display = "none";
+                    }
+                });
+
+                updateImages();
+            });
+        });
+
+        images.forEach(img => {
+            img.addEventListener("click", () => {
+
+                updateImages();
+
+                currentIndex = visibleImages.indexOf(img);
+
+                showImage();
+
+                lightbox.style.display = "flex";
+            });
+        });
+
+        function showImage() {
+            lightboxImg.src =
+                visibleImages[currentIndex]
+                .querySelector("img").src;
+        }
+
+        nextBtn.addEventListener("click", () => {
+
+            currentIndex =
+                (currentIndex + 1) % visibleImages.length;
+
+            showImage();
+        });
+
+        prevBtn.addEventListener("click", () => {
+
+            currentIndex =
+                (currentIndex - 1 + visibleImages.length)
+                % visibleImages.length;
+
+            showImage();
+        });
+
+        closeBtn.addEventListener("click", () => {
+            lightbox.style.display = "none";
+        });
+
+        lightbox.addEventListener("click", (e) => {
+            if (e.target === lightbox) {
+                lightbox.style.display = "none";
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+
+            if (lightbox.style.display === "flex") {
+
+                if (e.key === "ArrowRight") {
+                    nextBtn.click();
+                }
+
+                if (e.key === "ArrowLeft") {
+                    prevBtn.click();
+                }
+
+                if (e.key === "Escape") {
+                    closeBtn.click();
+                }
+            }
+        });
+
+        updateImages();
+    </script>
+
+</body>
+</html>
